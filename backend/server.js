@@ -16,24 +16,17 @@ const noteSchema = new mongoose.Schema({
 
 const Note = mongoose.model("Note", noteSchema);
 
-// Connect DB
-mongoose.connect(process.env.MONGO_URI)
-.then(async () => {
-  console.log("MongoDB connected");
+// Routes FIRST (important)
 
-  const ping = await mongoose.connection.db.admin().ping();
-  console.log("DB ping success:", ping);
-
-  app.listen(5000, () => console.log("Server running on port 5000"));
-})
-.catch(err => console.log("DB ERROR:", err));
-
-// Routes
+// Root route (prevents "Cannot GET /")
+app.get("/", (req, res) => {
+  res.send("API running 🚀");
+});
 
 // GET
 app.get("/notes", async (req, res) => {
   try {
-    const notes = await Note.find();
+    const notes = await Note.find().sort({ createdAt: -1 });
     res.json(notes);
   } catch (err) {
     res.status(500).json({ error: "Fetch failed" });
@@ -51,7 +44,7 @@ app.post("/notes", async (req, res) => {
   }
 });
 
-// UPDATE (NEW)
+// UPDATE
 app.put("/notes/:id", async (req, res) => {
   try {
     const updated = await Note.findByIdAndUpdate(
@@ -74,3 +67,19 @@ app.delete("/notes/:id", async (req, res) => {
     res.status(500).json({ error: "Delete failed" });
   }
 });
+
+// Connect DB + start server
+mongoose.connect(process.env.MONGO_URI)
+  .then(async () => {
+    console.log("MongoDB connected");
+
+    const ping = await mongoose.connection.db.admin().ping();
+    console.log("DB ping success:", ping);
+
+    const PORT = process.env.PORT || 5000;
+
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  })
+  .catch(err => console.log("DB ERROR:", err));
