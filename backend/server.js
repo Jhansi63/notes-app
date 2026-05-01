@@ -17,7 +17,7 @@ const noteSchema = new mongoose.Schema({
 const Note = mongoose.model("Note", noteSchema);
 
 // Connect DB
-mongoose.connect("mongodb+srv://test:test123@cluster0.akmvamr.mongodb.net/notesdb?retryWrites=true&w=majority")
+mongoose.connect(process.env.MONGO_URI)
 .then(async () => {
   console.log("MongoDB connected");
 
